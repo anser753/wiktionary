@@ -1,0 +1,239 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiktionary</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;color:#151515;font:16px system-ui;background:white}main,header{max-width:900px;margin:auto;padding:0 22px}header{display:flex;align-items:center;gap:18px;height:76px;border-bottom:1px solid #222}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #aaa;padding:9px 13px;border-radius:5px;cursor:pointer}button:hover,summary:hover{background:#eee}button:disabled{opacity:.4}button.active,button[type=submit]{background:#151515;color:white;border-color:#151515}#brand{font:bold 30px Georgia;letter-spacing:-1px;padding:0}nav{margin-left:auto;display:flex}nav button,#brand,#menu{border:none}#menu{display:none}form,.row{display:flex;align-items:center;gap:8px}form{margin:32px 0 20px;position:relative}form button{height:50px}input{cursor:text;min-width:0;flex:1}#q{font:22px Georgia;height:50px;border-color:#333;width:100%}#hits{position:absolute;top:51px;background:white;z-index:3;width:100%;box-shadow:0 8px 18px #0002;max-height:48vh;overflow:auto}#hits button{width:100%;text-align:left;font:21px Georgia;border-radius:0;border:1px solid #ddd;padding:12px}
+h1,h2,h3,h4{font-family:Georgia,serif;font-weight:normal;margin:20px 0 12px}h1{font-size:42px}h2{font-size:28px}h3{font-size:23px}.end{margin-left:auto}small,.muted,footer{color:#575757;font:14px/1.6 system-ui}a{color:inherit;text-underline-offset:3px}summary{padding:14px 0;cursor:pointer;font:600 16px system-ui}details{border-top:1px solid #ccc;margin-top:15px}article,.scroll{font:19px/1.55 Georgia,serif;overflow:auto}table{border-collapse:collapse;width:100%;margin:8px 0 22px}th,td{padding:9px 12px;border:1px solid #ccc;text-align:center;white-space:nowrap}th{background:#f3f3f3;font:600 14px system-ui}td a{text-decoration:none}td a:hover{text-decoration:underline}.scroll{margin:0 0 16px}.scroll th:first-child{position:sticky;left:0}.line{padding:12px 0;border-bottom:1px solid #ddd}.line button:first-child{font:21px Georgia;border:none;text-align:left;flex:1}footer{margin:38px 0;padding:15px 0;border-top:1px solid #ccc}.tag{font:600 12px system-ui;text-transform:uppercase;letter-spacing:1.6px;color:#555;margin-top:30px}.wrap{flex-wrap:wrap}.NavHead{font:600 15px system-ui;margin:16px 0 8px}#result{padding-bottom:36px}p{line-height:1.6}
+@media(max-width:640px){header,main{padding:0 14px}#menu{display:block;margin-left:auto;font-size:22px}nav{display:none;position:absolute;right:14px;top:65px;z-index:5;background:white;box-shadow:0 5px 15px #0002;padding:10px}nav.show{display:grid}form{margin:18px 0}form button{padding:8px}th,td{padding:8px}h1{font-size:35px}}
+
+:root{--gr:"Gentium Plus","Brill","New Athena Unicode","Palatino Linotype","Times New Roman",serif}
+#q,#hits button,h1,article,article .scroll,article td,article [lang=grc],.variant summary{font-family:var(--gr);letter-spacing:normal;font-kerning:normal}
+#hits button,article,article .scroll{font-size:21px}article{margin-top:24px}article details{margin:0}article summary{padding:10px 6px}article details[open]>summary{background:#f6f6f6}article .etym{border-top:2px solid #222;margin-top:24px}article .etym summary{font:24px Georgia}.context{font:500 14px system-ui;color:#565656;margin-right:14px}.variant summary{font-size:19px;line-height:1.7;font-weight:400}.variant[open]>summary{background:white!important}.badge{font:600 13px system-ui;border:1px solid #888;border-radius:4px;padding:2px 7px;margin-right:10px}article .scroll{max-width:100%;line-height:1.75}article td[colspan]{white-space:normal;min-width:7em}article th{position:static!important}article summary a{text-decoration:none}article a:hover{text-decoration:underline}article .NavHead{line-height:1.65}article p{margin:8px 0}article ul,article ol{padding-left:1.4em}#result input[type=checkbox]{flex:none;width:18px;height:18px}.variant summary::marker{font-size:14px}
+@media(max-width:550px){.context{display:block;margin-left:17px}article td{padding:6px 9px}#brand{font-size:26px}}
+.stack{position:relative;display:inline-block;line-height:inherit;text-indent:0}
+.stack .ink,.stack svg{user-select:none;pointer-events:none}
+.stack .copy{position:absolute;inset:0;color:transparent;white-space:nowrap;overflow:hidden}
+article td,article td :is(b,strong,a,span){font-weight:400}
+article td{color:#000}
+.stack svg{position:absolute;width:.74em;height:.62em;left:50%;transform:translateX(-50%);bottom:calc(50% + .20em);overflow:visible;stroke:#000;fill:none;stroke-width:5.8;stroke-linecap:round;stroke-linejoin:round}
+.stack.upper svg{bottom:calc(50% + .40em)}
+article :is(td,th,p,li,summary):has(.tall){line-height:2}
+</style>
+<header><button id="brand">Wiktionary</button><button id="menu" aria-label="Menu">☰</button><nav id="nav"></nav></header>
+<main><form id="search"><input type="search" id="q" autocomplete="off" spellcheck="false" autocapitalize="none" aria-label="Search Wiktionary"><button type="button" id="greek" title="Toggle Greek input">αβγ</button><button type="submit">Search</button><div id="hits"></div></form>
+<div id="result" aria-live="polite"></div></main><script>const $=id=>document.getElementById(id),q=$('q'),out=$('result'),hits=$('hits'),nav=$('nav')
+const prefix='wiktionary:'+new URL('./',location.href).pathname+':'
+const read=(k,d)=>JSON.parse(localStorage.getItem(prefix+k)??'null')??d,save=(k,v)=>localStorage.setItem(prefix+k,JSON.stringify(v))
+let prefs=read('prefs',['Ancient Greek','Latin','English']),mode=read('Greek',false),recent=read('history',[]),marks=read('marks',[]),seq=0,timer,version=0
+const wiki='https://en.wiktionary.org',url=t=>wiki+'/wiki/'+encodeURIComponent(t.replaceAll(' ','_'))
+function el(tag,txt='',cls='',parent=out){let x=document.createElement(tag);x.textContent=txt;x.className=cls;parent.append(x);return x}
+function btn(t,f,p=out,c=''){let b=el('button',t,c,p);b.type='button';b.onclick=f;return b}
+function link(t,u,p){let a=el('a',t,'',p);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function clear(){clearTimeout(timer);version++;hits.replaceChildren()}
+function reset(){seq++;clear();nav.className='';out.replaceChildren();window.scrollTo(0,0)}
+function toggle(){save('Greek',mode);$('greek').className=mode?'active':'';$('greek').setAttribute('aria-pressed',mode);q.placeholder=mode?'Greek · logos → λογος':'Search Wiktionary'}
+$('greek').onclick=()=>{mode=!mode;toggle();clear();q.focus();q.select()};toggle()
+const beta='abgdezhqiklmncoprstufxyw',letters='αβγδεζηθικλμνξοπρστυφχψω'
+function convert(s){return s.replace(/[a-z]/gi,l=>{let v=letters[beta.indexOf(l.toLowerCase())];return !v?l:l===l.toUpperCase()?v.toUpperCase():v}).replace(/[σς]/g,'σ').replace(/σ(?!\p{L})/gu,'ς')}
+const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ')
+async function api(params){let r=await fetch(wiki+'/w/api.php?'+new URLSearchParams({...params,origin:'*',format:'json',formatversion:2}),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();let d=await r.json();if(d.error)throw Error(d.error.code);return d}
+const seeds='θάλασσα θάλαττα λόγος λύω ἄνθρωπος ψυχή σῶμα ἀγαθός θεός ἀγών ἄγων'.split(' ')
+function ranked(s,remote){
+ let k=fold(s),local=[...seeds,...marks.map(x=>x.t),...recent.map(x=>x.t)].filter(t=>fold(t).startsWith(k))
+ let arr=[...new Set([...remote,...local].map(x=>x.normalize('NFC')))]
+ let score=t=>fold(t)===k?0:fold(t).startsWith(k)?1:2
+ return arr.sort((a,b)=>score(a)-score(b)).slice(0,18)
+}
+async function suggest(s){
+ let remote=[]
+ try{remote=(await api({action:'opensearch',search:s,namespace:0,limit:40}))[1]}catch{}
+ return ranked(s,remote)
+}
+function choices(arr){hits.replaceChildren();for(let t of arr)btn(t,()=>lookup(t),hits)}
+q.oninput=e=>{clear();if(mode&&!e.isComposing){let i=q.selectionStart;q.value=convert(q.value);q.setSelectionRange(i,i)}
+let s=q.value.trim(),v=version;if(s&&/[α-ω]/i.test(s))choices(ranked(s,[]));if(s)timer=setTimeout(async()=>{try{let a=await suggest(s);if(v===version)choices(a)}catch{}},260)}
+document.onkeydown=e=>{if(e.key==='Escape'){clear();nav.className=''}if(hits.childElementCount&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();let a=[q,...hits.children];a[(a.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:a.length-1))%a.length].focus()}}
+document.addEventListener('click',e=>{if(!e.target.closest('form'))clear()})
+$('search').onsubmit=async e=>{e.preventDefault();let s=q.value.trim();if(!s)return
+if(/[α-ω]/i.test(s)&&!/[\u0300-\u036f]/.test(s.normalize('NFD'))){let v=version;try{let a=(await suggest(s)).filter(t=>fold(t)===fold(s));if(v!==version)return;if(a.length>1){choices(a);hits.firstChild.focus();return}if(a.length)s=a[0]}catch{}}
+lookup(s)}
+function home(){reset();q.value='';el('div','Language priority','tag');el('p',prefs.join('  →  '));el('h2','Try a lookup');let r=el('div','','row wrap');for(let t of ['θάλασσα','θάλαττα','λόγος','λύω','amo','rosa'])btn(t,()=>lookup(t),r)
+if(recent.length){el('h2','Recently viewed');list(recent.slice(0,4))}
+else{el('div','Example · Ancient Greek','tag');el('h2','λόγος');el('p','Second declension','muted');let t=el('table','','scroll');for(let [i,row] of ['Case Singular Dual Plural','Nominative λόγος λόγω λόγοι','Genitive λόγου λόγοιν λόγων','Dative λόγῳ λόγοιν λόγοις','Accusative λόγον λόγω λόγους','Vocative λόγε λόγω λόγοι'].entries()){let tr=el('tr','','',t);row.split(' ').forEach((v,j)=>el(i&&j?'td':'th',v,'',tr))}btn('Open full entry',()=>lookup('λόγος'))}}
+function list(a){if(!a.length)el('p','No entries yet.','muted');for(let {t,l,date} of a){let row=el('div','','row line');btn(t,()=>lookup(t,l),row);el('small',l+' · '+date,'',row)}}
+function settings(){reset();el('h1','Settings');el('h2','Language priority');el('p','The first available language opens automatically. Use the English names shown on Wiktionary.','muted')
+function update(){save('prefs',prefs);settings()}
+prefs.forEach((l,i)=>{let r=el('div','','row line');el('span',(i+1)+'. '+l,'',r);for(let [d,b] of [[-1,'↑'],[1,'↓']])btn(b,()=>{[prefs[i],prefs[i+d]]=[prefs[i+d],l];update()},r,d<0?'end':'').disabled=!prefs[i+d];btn('×',()=>{prefs.splice(i,1);update()},r).disabled=prefs.length===1})
+let r=el('form');let x=el('input','','',r);x.placeholder='Add a language';x.required=true;el('button','Add','',r).type='submit';r.onsubmit=e=>{e.preventDefault();let s=x.value.trim();if(s&&!prefs.some(l=>fold(l)===fold(s))){prefs.push(s);update()}}
+el('h2','Ancient Greek tables')
+let select=el('select');select.setAttribute('aria-label','Dialect expanded by default')
+for(let v of [...dialects.filter(d=>d!=='Homeric'),'All'])select.add(new Option(v==='All'?'All dialects':v,v))
+select.value=read('dialect','Attic');select.onchange=()=>save('dialect',select.value)
+el('p','Open this dialect by default in declensions and conjugations. If it is absent, show all available tables.','muted')
+el('h2','Greek vowel length')
+for(const [key,caption,initial] of [['macrons','Show macrons (long vowels, ᾱ)',true],['breves','Show breves (short vowels, ᾰ)',false]]){
+ let label=el('label','','row line'),box=el('input','','',label)
+ box.type='checkbox';box.checked=read(key,initial);box.onchange=()=>save(key,box.checked)
+ label.append(caption)
+}
+el('p','Variable length (macron and breve together) always shows both marks. Accents, breathings and iota subscripts are retained.','muted')
+el('h2','Greek keyboard');el('p','Use αβγ beside the search field to switch Greek input on or off. Your choice is remembered on this device.');el('p',Array.from(beta,(v,i)=>v+' → '+letters[i]).join('　 '))}
+function about(){reset();el('h1','About Wiktionary');el('p','Version 1.0.0');el('p',document.documentElement.dataset.offline==='ready'?'Offline bookmarks ready':document.documentElement.dataset.offline==='failed'?'Offline setup failed. Reconnect and reload.':'Offline setup pending. Reopen About to check.','muted');el('p','An independent reader for English Wiktionary. Searches and suggestions go directly to Wikimedia. History stores titles and languages on this device. Bookmarks also save a snapshot of the selected section for offline reading.');link('Wiktionary contributors',wiki);el('p','Entries are filtered and reformatted. Text is available under the Creative Commons Attribution-ShareAlike licence.');link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}
+$('menu').onclick=()=>nav.classList.toggle('show');$('brand').onclick=home
+for(let [n,f] of Object.entries({Home:home,History:()=>{reset();el('h1','History');list(recent);if(recent.length)btn('Clear history',()=>{recent=[];save('history',recent);home()})},Bookmarks:()=>{reset();el('h1','Bookmarks');list(marks)},Settings:settings,About:about}))btn(n,f,nav)
+
+const key=(t,l)=>'entry:'+JSON.stringify([t,l])
+async function lookup(t,preferred=''){
+reset();q.value=t;q.blur();let id=seq
+let saved=marks.find(m=>m.t===t&&m.l===preferred)
+if(saved){let data=read(key(t,preferred),null);if(data)return show(data,true)}
+el('p','Looking up '+t+'…')
+try{let {parse}=await api({action:'parse',page:t,redirects:1,prop:'text',disableeditsection:1,disabletoc:1})
+if(id!==seq)return
+let doc=new DOMParser().parseFromString(parse.text,'text/html')
+let heads=[...doc.querySelectorAll('h2')],names=heads.map(h=>h.textContent.trim())
+let l=[preferred,...prefs].map(s=>names.find(n=>n.toLowerCase()===s.toLowerCase())).find(Boolean)
+out.replaceChildren()
+if(!l){el('h1',parse.title);el('p',names.length?'Choose an available language.':'No language sections found.');languages(parse.title,names);link('Open on Wiktionary',url(parse.title));return}
+let i=names.indexOf(l),range=doc.createRange();range.setStartAfter(heads[i]);if(heads[i+1])range.setEndBefore(heads[i+1]);else range.setEndAfter(doc.body.lastChild)
+let box=doc.createElement('div');box.append(range.cloneContents())
+box.querySelectorAll('script,style,link,iframe,object,embed,svg,math,form,button,input,img,audio,video,.mw-editsection,.noprint,.mw-collapsible-toggle,.NavToggle,.vsSwitcher,.vsToggleElement,.mw-heading:empty').forEach(x=>x.remove())
+for(let x of [...box.querySelectorAll('*')]){
+if(!/^(DIV|SPAN|P|BR|A|I|B|U|STRONG|SMALL|EM|DL|DT|DD|OL|UL|LI|TABLE|TR|TH|TD|TBODY|THEAD|TFOOT|CAPTION|H[2-6]|SUP|SUB|ABBR|BLOCKQUOTE|RUBY|RT|HR|CODE|S)$/i.test(x.tagName)){x.replaceWith(...x.childNodes);continue}
+let href=x.getAttribute('href'),head=x.classList.contains('NavHead'),frame=x.classList.contains('NavFrame')
+for(let a of [...x.attributes])if(!['colspan','rowspan','lang','title','dir','start'].includes(a.name))x.removeAttribute(a.name)
+if(head)x.className='NavHead';if(frame)x.className='NavFrame'
+if(href&&x.tagName==='A'){try{let u=new URL(href,url(parse.title));if(u.protocol==='https:')x.href=u.href}catch{}}
+}
+show({t:parse.title,l,names,html:box.innerHTML})
+}catch(err){if(id!==seq)return;out.replaceChildren();el('h2',err.message==='missingtitle'?'No exact entry for '+t:'Couldn’t load '+t);el('p','Try another spelling, check your connection or open a saved bookmark.');btn('Retry',()=>lookup(t,preferred));el('p');link('Look up on Wiktionary',url(t))}}
+function languages(t,names){let r=el('div','','row wrap',out);names.forEach(n=>btn(n,()=>lookup(t,n),r));return r}
+const dialects=['Attic','Epic','Ionic','Doric','Aeolic','Laconian','Boeotian','Arcadian','Cypriot','Cretan','Lesbian','Thessalian','Koine','Homeric']
+function dialect(label,note=''){
+ let d=dialects.find(x=>new RegExp('\\b'+x+'\\b','i').test(label))
+ if(d==='Homeric')return 'Epic'
+ return d||(/gives Attic inflectional endings/i.test(note)?'Attic':'')
+}
+function greekText(s,macrons,breves){
+ return s.normalize('NFD').replace(/(\p{Script=Greek})(\p{M}*)/gu,(_,v,m)=>{
+  if(m.includes('\u0304')&&m.includes('\u0306'))return v+m
+  if(!macrons)m=m.replace(/\u0304/g,'')
+  if(!breves)m=m.replace(/\u0306/g,'')
+  return v+m
+ }).normalize('NFC')
+}
+function stackMarks(v,m){
+ const long=m.includes('\u0304'),short=m.includes('\u0306')
+ const accent=m.match(/[\u0300\u0301\u0342\u0302]/)?.[0]
+ const breath=m.match(/[\u0313\u0314\u0308]/)?.[0]
+ if(!(long||short)||!(long&&short||accent||breath))return
+ if(!/[αιυΑΙΥ]/.test(v)&&!(/[aeiouyAEIOUY]/.test(v)&&long&&short))return
+ const paths=[]
+ let y=58
+ function draw(d,x=37){paths.push([d,x,y])}
+ if(long){draw('M-15 0H15');y-=11}
+ if(short){draw('M-13 -7 Q0 5 13 -7');y-=17}
+ if(breath){
+  draw({'\u0313':'M-3 0 Q6 -5 0 -12 L-3 -11','\u0314':'M3 0 Q-6 -5 0 -12 L3 -11','\u0308':'M-8 -4h2 M6 -4h2'}[breath],accent?28:37)
+ }
+ if(accent){
+  if(breath==='\u0308'||breath&&accent==='\u0342')y-=15
+  draw({'\u0301':'M-5 0 L5 -13','\u0300':'M5 0 L-5 -13','\u0342':'M-14 -3 Q-7 -12 0 -6 T14 -9','\u0302':'M-12 0 L0 -10 L12 0'}[accent],breath&&breath!=='\u0308'&&accent!=='\u0342'?45:37)
+ }
+ return paths
+}
+function typeset(node,long,short){
+ let s=greekText(node.data,long,short),parts=document.createDocumentFragment(),last=0
+ for(let match of s.matchAll(/\p{L}\p{M}+/gu)){
+  let raw=match[0],nfd=raw.normalize('NFD'),v=nfd[0],m=nfd.slice(1),paths=stackMarks(v,m)
+  if(!paths)continue
+  parts.append(s.slice(last,match.index));last=match.index+raw.length
+  let span=el('span','','stack'+(v===v.toUpperCase()?' upper':'')+(paths.length>2?' tall':''),parts)
+  let ink=el('span',(v+m.replace(/[\u0304\u0306\u0300\u0301\u0342\u0302\u0313\u0314\u0308]/g,'')).normalize('NFC'),'ink',span)
+  ink.setAttribute('aria-hidden','true')
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg')
+  svg.setAttribute('viewBox','0 0 74 62');svg.setAttribute('aria-hidden','true')
+  for(let [d,x,y] of paths){let p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('transform','translate('+x+' '+y+')');svg.append(p)}
+  span.append(svg);el('span',raw,'copy',span)
+ }
+ if(last){parts.append(s.slice(last));node.replaceWith(parts)}else node.data=s
+}
+function render(article,html,l){
+ let source=document.createElement('div')
+ source.innerHTML=html
+ if(l==='Ancient Greek'){
+ let w=document.createTreeWalker(source,NodeFilter.SHOW_TEXT),n
+ const macrons=read('macrons',true),breves=read('breves',false)
+ const nodes=[]
+ while(n=w.nextNode())nodes.push(n)
+ for(let node of nodes)typeset(node,macrons,breves)
+ }
+ let heads=[...source.querySelectorAll('h3,h4,h5,h6')],parents=[],preferred=read('dialect','Attic')
+ for(let i=-1;i<heads.length;i++){
+ let h=heads[i],range=document.createRange()
+ range.selectNodeContents(source)
+ if(h)range.setStartAfter(h)
+ if(heads[i+1])range.setEndBefore(heads[i+1])
+ let body=document.createElement('div');body.append(range.cloneContents())
+ if(!body.textContent.trim()&&!h)continue
+ let name=h?h.textContent.trim():'Overview',level=h?+h.tagName[1]:3
+ parents.length=level
+ let path=parents.filter(Boolean)
+ parents[level]=name
+ let etym=path.find(x=>/^Etymology/i.test(x)),pos=path.filter(x=>/^(Noun|Verb|Adjective|Adverb|Pronoun|Participle|Numeral|Proper noun|Article|Determiner|Preposition|Suffix|Prefix|Interjection)\b/i.test(x)).pop()
+ let form=/^(declension|conjugation|inflection|mutation|paradigm)\b/i.test(name)
+ let tables=[...body.querySelectorAll('table')].filter(t=>!t.parentElement.closest('table')&&(form||/singular|plural|indicative|nominative/i.test(t.textContent)))
+ let d=el('details','',/^Etymology/i.test(name)?'etym':'',article)
+ let title=el('summary','','',d)
+ if(tables.length||form){
+ if(etym||pos)el('span',[etym,pos].filter(Boolean).join(' · '),'context',title)
+ title.append(name);d.open=true
+ }else title.append(name)
+ d.append(body)
+ let groups=[]
+ for(let table of tables){
+ let frame=table.closest('.NavFrame'),head=frame?.querySelector('.NavHead')
+ if(!head&&table.previousElementSibling?.matches('.NavHead'))head=table.previousElementSibling
+ if(!head){let p=table.parentElement;while(p&&p!==body&&!head){if(p.previousElementSibling?.matches('.NavHead'))head=p.previousElementSibling;p=p.parentElement}}
+ let first=table.rows[0]?.textContent.trim()||''
+ let prior=table.previousElementSibling
+ if(!head&&prior&&prior.textContent.length<240&&/declension of|conjugation of/i.test(prior.textContent))head=prior
+ let label=head?.textContent.trim()||table.caption?.textContent.trim()||(/declension of|conjugation of|\b(Attic|Ionic|Epic|Doric)\b/i.test(first)?first:'')
+ let kind=l==='Ancient Greek'?dialect(label+' '+name,table.textContent):''
+ let scroll=document.createElement('div');scroll.className='scroll';table.replaceWith(scroll);scroll.append(table)
+ if(l!=='Ancient Greek')continue
+ let target=frame&&frame.querySelectorAll('table').length===1?frame:scroll
+ let sub=document.createElement('details');sub.className='variant';target.replaceWith(sub)
+ let summary=el('summary','','',sub)
+ if(kind&&!label.includes(kind))el('span',kind,'badge',summary)
+ if(head){summary.append(...head.childNodes);head.remove()}else summary.append(label||name+' '+(groups.length+1))
+ sub.append(target);groups.push({sub,kind})
+ }
+ let match=groups.some(x=>x.kind===preferred)
+ for(let {sub,kind} of groups)sub.open=preferred==='All'||!match||!kind||kind===preferred
+ }
+}
+function show(data,cached=false){
+let {t,l,names,html}=data;out.replaceChildren();q.value=t;let row=el('div','','row');el('h1',t,'',row)
+let k=key(t,l),m={t,l,date:new Date().toLocaleDateString('en-GB')},other=x=>x.t!==t||x.l!==l
+recent=[m,...recent.filter(other)].slice(0,150);save('history',recent)
+let b=btn(cached?'★ Saved':'☆ Bookmark',()=>{try{if(read(k,null)){localStorage.removeItem(prefix+k);marks=marks.filter(other);b.textContent='☆ Bookmark'}else{save(k,data);marks=[m,...marks.filter(other)];b.textContent='★ Saved'}save('marks',marks)}catch{alert('Storage full. Remove a bookmark to free space.')}},row,'end')
+row=el('div','','row wrap');el('strong',l,'',row);if(names.length>1){let toggle=btn('Other languages ('+(names.length-1)+')',()=>{panel.hidden=!panel.hidden},row,'end');let panel=el('div');panel.append(languages(t,names.filter(n=>n!==l)));panel.hidden=true}
+if(cached)el('p','Saved copy','muted')
+let article=el('article');render(article,html,l)
+for(let a of out.querySelectorAll('a[href]')){let u=new URL(a.href);if(u.origin===wiki&&u.pathname.startsWith('/wiki/')&&!u.pathname.includes(':')){a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();let word=decodeURIComponent(u.pathname.slice(6)).replaceAll('_',' '),lang=decodeURIComponent(u.hash.slice(1)).replaceAll('_',' ');lookup(word,lang||l)}}}
+let foot=el('footer');link('Wiktionary contributors · '+t,url(t)+'#'+encodeURIComponent(l.replaceAll(' ','_')),foot);foot.append(' · Reformatted under ');link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/',foot)
+}
+home()
+
+
+
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+ document.documentElement.dataset.offline='ready'
+ }).catch(()=>{document.documentElement.dataset.offline='failed'})
+}
+</script></html>
+
