@@ -28,10 +28,17 @@ article :is(td,th,p,li,summary):has(.tall){line-height:2}
 @media(pointer:coarse){
  .stack:not(.upper) svg{bottom:calc(50% + .28em)}
 }
+#toTop{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;border-radius:50%;background:#181818;color:white;box-shadow:0 2px 6px #0003;border:none;z-index:4}
+#toTop svg{vertical-align:middle}
+.recent{gap:8px}
+.recent button{font:20px/1.2 var(--gr);padding:7px 12px;overflow-wrap:anywhere;max-width:100%}
+main{padding-bottom:72px}
 </style>
 <header><button id="brand">Wiktionary</button><button id="menu" aria-label="Menu">☰</button><nav id="nav"></nav></header>
 <main><form id="search"><div class="query"><input type="search" id="q" autocomplete="off" autocorrect="off" enterkeyhint="search" spellcheck="false" autocapitalize="none" aria-label="Search Wiktionary"><span id="preview" aria-hidden="true"></span></div><button type="button" id="greek" title="Toggle Greek input">αβγ</button><button type="submit">Search</button><div id="hits"></div></form>
-<div id="result" aria-live="polite"></div></main><script>const $=id=>document.getElementById(id),q=$('q'),out=$('result'),hits=$('hits'),nav=$('nav')
+<div id="result" aria-live="polite"></div></main>
+<button id="toTop" hidden aria-label="Back to top" title="Back to top"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
+<script>const $=id=>document.getElementById(id),q=$('q'),out=$('result'),hits=$('hits'),nav=$('nav')
 const prefix='wiktionary:'+new URL('./',location.href).pathname+':'
 const read=(k,d)=>JSON.parse(localStorage.getItem(prefix+k)??'null')??d,save=(k,v)=>localStorage.setItem(prefix+k,JSON.stringify(v))
 let prefs=read('prefs',['Ancient Greek','Latin','English']),mode=read('Greek',false),recent=read('history',[]),marks=read('marks',[]),seq=0,timer,version=0
@@ -40,7 +47,10 @@ function el(tag,txt='',cls='',parent=out){let x=document.createElement(tag);x.te
 function btn(t,f,p=out,c=''){let b=el('button',t,c,p);b.type='button';b.onclick=f;return b}
 function link(t,u,p){let a=el('a',t,'',p);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function clear(){clearTimeout(timer);version++;hits.replaceChildren()}
-function reset(){seq++;clear();nav.className='';out.replaceChildren();window.scrollTo(0,0)}
+function reset(){seq++;q.blur();q.value='';preview.replaceChildren();q.classList.remove('composing');clear();nav.className='';out.replaceChildren();window.scrollTo(0,0);updateTop()}
+function updateTop(){$('toTop').hidden=window.scrollY<220}
+window.addEventListener('scroll',updateTop,{passive:true})
+$('toTop').onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 function toggle(){save('Greek',mode);$('greek').className=mode?'active':'';$('greek').setAttribute('aria-pressed',mode);q.placeholder=mode?'Greek · logos → λογος':'Search Wiktionary'}
 $('greek').onclick=()=>{mode=!mode;toggle();clear();q.focus();q.select()};toggle()
 const beta='abgdezhqiklmncoprstufxyw',letters='αβγδεζηθικλμνξοπρστυφχψω'
@@ -89,9 +99,16 @@ document.addEventListener('click',e=>{if(!e.target.closest('form'))clear()})
 $('search').onsubmit=async e=>{e.preventDefault();let s=inputText();if(!s)return
 if(/[α-ω]/i.test(s)&&!/[\u0300-\u036f]/.test(s.normalize('NFD'))){let v=version;try{let a=(await suggest(s)).filter(t=>fold(t)===fold(s));if(v!==version)return;if(a.length>1){choices(a);hits.firstChild.focus();return}if(a.length)s=a[0]}catch{}}
 lookup(s)}
-function home(){reset();q.value='';el('div','Language priority','tag');el('p',prefs.join('  →  '));el('h2','Try a lookup');let r=el('div','','row wrap');for(let t of ['θάλασσα','θάλαττα','λόγος','λύω','amo','rosa'])btn(t,()=>lookup(t),r)
-if(recent.length){el('h2','Recently viewed');list(recent.slice(0,4))}
-else{el('div','Example · Ancient Greek','tag');el('h2','λόγος');el('p','Second declension','muted');let t=el('table','','scroll');for(let [i,row] of ['Case Singular Dual Plural','Nominative λόγος λόγω λόγοι','Genitive λόγου λόγοιν λόγων','Dative λόγῳ λόγοιν λόγοις','Accusative λόγον λόγω λόγους','Vocative λόγε λόγω λόγοι'].entries()){let tr=el('tr','','',t);row.split(' ').forEach((v,j)=>el(i&&j?'td':'th',v,'',tr))}btn('Open full entry',()=>lookup('λόγος'))}}
+function home(){
+ reset()
+ if(!recent.length)return
+ el('h2','Recently viewed')
+ const row=el('div','','row wrap recent')
+ for(const {t,l} of recent.slice(0,12)){
+  const b=btn(t,()=>lookup(t,l),row)
+  b.title=l;b.setAttribute('aria-label',t+' · '+l)
+ }
+}
 function list(a){if(!a.length)el('p','No entries yet.','muted');for(let {t,l,date} of a){let row=el('div','','row line');btn(t,()=>lookup(t,l),row);el('small',l+' · '+date,'',row)}}
 function settings(){reset();el('h1','Settings');el('h2','Language priority');el('p','The first available language opens automatically. Use the English names shown on Wiktionary.','muted')
 function update(){save('prefs',prefs);settings()}
@@ -114,13 +131,48 @@ for(const [key,caption,initial] of [['macrons','Show macrons (long vowels, ᾱ)'
 }
 el('p','Variable length (macron and breve together) always shows both marks. Accents, breathings and iota subscripts are retained.','muted')
 el('h2','Greek keyboard');el('p','Use αβγ beside the search field to switch Greek input on or off. Your choice is remembered on this device.');el('p',Array.from(beta,(v,i)=>v+' → '+letters[i]).join('　 '))}
-function about(){reset();el('h1','About Wiktionary');el('p','Version 1.1.1');el('p',document.documentElement.dataset.offline==='ready'?'Offline bookmarks ready':document.documentElement.dataset.offline==='failed'?'Offline setup failed. Reconnect and reload.':'Offline setup pending. Reopen About to check.','muted');el('p','An independent reader for English Wiktionary. Searches and suggestions go directly to Wikimedia. History stores titles and languages on this device. Bookmarks also save a snapshot of the selected section for offline reading.');link('Wiktionary contributors',wiki);el('p','Entries are filtered and reformatted. Text is available under the Creative Commons Attribution-ShareAlike licence.');link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}
-$('menu').onclick=()=>nav.classList.toggle('show');$('brand').onclick=home
-for(let [n,f] of Object.entries({Home:home,History:()=>{reset();el('h1','History');list(recent);if(recent.length)btn('Clear history',()=>{recent=[];save('history',recent);home()})},Bookmarks:()=>{reset();el('h1','Bookmarks');list(marks)},Settings:settings,About:about}))btn(n,f,nav)
-
+function about(){reset();el('h1','About Wiktionary');el('p','Version 1.2.0');el('p',document.documentElement.dataset.offline==='ready'?'Offline bookmarks ready':document.documentElement.dataset.offline==='failed'?'Offline setup failed. Reconnect and reload.':'Offline setup pending. Reopen About to check.','muted');el('p','An independent reader for English Wiktionary. Searches and suggestions go directly to Wikimedia. History stores titles and languages on this device. Bookmarks also save a snapshot of the selected section for offline reading.');link('Wiktionary contributors',wiki);el('p','Entries are filtered and reformatted. Text is available under the Creative Commons Attribution-ShareAlike licence.');link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/')}
+$('menu').onclick=()=>nav.classList.toggle('show');$('brand').onclick=()=>go('Home')
+const pages={Home:home,History:()=>{reset();el('h1','History');list(recent);if(recent.length)btn('Clear history',()=>{recent=[];save('history',recent);go('Home')})},Bookmarks:()=>{reset();el('h1','Bookmarks');list(marks)},Settings:settings,About:about}
+for(const n of Object.keys(pages))btn(n,()=>go(n),nav)
 const key=(t,l)=>'entry:'+JSON.stringify([t,l])
-async function lookup(t,preferred=''){
-reset();q.value=t;q.blur();let id=seq
+const views=new Map()
+let current=null,entry=null,serial=0
+function rememberView(){
+ if(!current)return
+ const opened=Array.from(out.querySelectorAll('details'),d=>d.open)
+ const offsets=Array.from(out.querySelectorAll('.scroll'),s=>s.scrollLeft)
+ views.delete(current.id)
+ views.set(current.id,{entry,y:window.scrollY,opened,offsets,dialect:read('dialect','Attic')})
+ if(views.size>10)views.delete(views.keys().next().value)
+}
+function go(page,t='',l=''){
+ if(current&&current.page===page&&current.t===t&&current.l===l)return display(current)
+ const state={page,t,l,id:Date.now()+'-'+(++serial)}
+ history.pushState(state,'')
+ return display(state)
+}
+function lookup(t,l=''){return go('Entry',t,l)}
+async function display(state,back=false){
+ rememberView()
+ current=state;entry=null
+ const prior=back&&views.get(state.id)
+ if(state.page==='Entry'){
+  if(prior?.entry){
+   reset()
+   const data=prior.entry
+   show(data,marks.some(m=>m.t===data.t&&m.l===data.l))
+  }else await loadEntry(state.t,state.l)
+ }else pages[state.page]()
+ if(current!==state||!prior)return
+ if(prior.dialect===read('dialect','Attic')){
+  out.querySelectorAll('details').forEach((d,i)=>{if(i<prior.opened.length)d.open=prior.opened[i]})
+  out.querySelectorAll('.scroll').forEach((s,i)=>{s.scrollLeft=prior.offsets[i]||0})
+ }
+ window.scrollTo(0,prior.y);updateTop()
+}
+async function loadEntry(t,preferred=''){
+reset();let id=seq
 let saved=marks.find(m=>m.t===t&&m.l===preferred)
 if(saved){let data=read(key(t,preferred),null);if(data)return show(data,true)}
 el('p','Looking up '+t+'…')
@@ -196,6 +248,21 @@ function typeset(node,long,short){
  }
  if(last){parts.append(s.slice(last));node.replaceWith(parts)}else node.data=s
 }
+// Parentheses can be separate text nodes or wrapped in punctuation spans.
+function trimEmptyPairs(cell){
+ const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
+ const nodes=[]
+ let text='',node
+ while(node=walker.nextNode()){nodes.push([node,text.length]);text+=node.data}
+ for(const m of [...text.matchAll(/\([\s\u200b-\u200f\u2060]*\)/gu)].reverse()){
+  const end=m.index+m[0].length
+  for(const [n,start] of nodes){
+   if(start>=end)break
+   if(start+n.data.length<=m.index)continue
+   n.data=n.data.slice(0,Math.max(0,m.index-start))+n.data.slice(end-start)
+  }
+ }
+}
 function hideTransliterations(source){
  for(const cell of source.querySelectorAll('table td,table th')){
   for(const tr of cell.querySelectorAll('.translit,[lang="grc-Latn" i]')){
@@ -212,6 +279,7 @@ function hideTransliterations(source){
     span.remove();br.remove()
    }
   }
+  trimEmptyPairs(cell)
  }
 }
 function render(article,html,l){
@@ -271,7 +339,7 @@ function render(article,html,l){
  }
 }
 function show(data,cached=false){
-let {t,l,names,html}=data;out.replaceChildren();q.value=t;let row=el('div','','row');el('h1',t,'',row)
+let {t,l,names,html}=data;entry=data;out.replaceChildren();let row=el('div','','row');el('h1',t,'',row)
 let k=key(t,l),m={t,l,date:new Date().toLocaleDateString('en-GB')},other=x=>x.t!==t||x.l!==l
 recent=[m,...recent.filter(other)].slice(0,150);save('history',recent)
 let b=btn(cached?'★ Saved':'☆ Bookmark',()=>{try{if(read(k,null)){localStorage.removeItem(prefix+k);marks=marks.filter(other);b.textContent='☆ Bookmark'}else{save(k,data);marks=[m,...marks.filter(other)];b.textContent='★ Saved'}save('marks',marks)}catch{alert('Storage full. Remove a bookmark to free space.')}},row,'end')
@@ -281,7 +349,12 @@ let article=el('article');render(article,html,l)
 for(let a of out.querySelectorAll('a[href]')){let u=new URL(a.href);if(u.origin===wiki&&u.pathname.startsWith('/wiki/')&&!u.pathname.includes(':')){a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();let word=decodeURIComponent(u.pathname.slice(6)).replaceAll('_',' '),lang=decodeURIComponent(u.hash.slice(1)).replaceAll('_',' ');lookup(word,lang||l)}}}
 let foot=el('footer');link('Wiktionary contributors · '+t,url(t)+'#'+encodeURIComponent(l.replaceAll(' ','_')),foot);foot.append(' · Reformatted under ');link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/',foot)
 }
-home()
+function validPage(s){return s&&s.id&&(s.page==='Entry'&&typeof s.t==='string'||Object.hasOwn(pages,s.page))}
+history.scrollRestoration='manual'
+const initial=validPage(history.state)?history.state:{page:'Home',t:'',l:'',id:'home'}
+history.replaceState(initial,'')
+window.addEventListener('popstate',e=>display(validPage(e.state)?e.state:initial,true))
+display(initial)
 
 
 

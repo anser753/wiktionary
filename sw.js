@@ -1,6 +1,6 @@
 const base=self.registration.scope
 const prefix='wiktionary-shell:'+base+':'
-const name=prefix+'1.1.1'
+const name=prefix+'1.2.0'
 const assets=['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(file=>new URL(file,base).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(name)
